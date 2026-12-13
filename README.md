@@ -1,10 +1,5 @@
 # Ecco the Dolphin: Defender of the Future: Recompiled (Dreamcast)
 <p align="center">
-  <img src="docs/art/box_art.png" alt="Ecco Box Art" width="460" />&nbsp;&nbsp;
-  <img src="docs/art/disc_label.png" alt="Ecco Disc Label" width="260" />
-</p>
-
-<p align="center">
   <a href="https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Online_Setup_v15.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows"/></a>
   <a href="https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Linux_Setup_v15.run"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download Linux"/></a>
   <a href="https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases"><img src="https://img.shields.io/badge/All-Releases-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Releases"/></a>
