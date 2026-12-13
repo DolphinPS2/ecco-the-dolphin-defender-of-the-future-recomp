@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Online_Setup_v15.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows"/></a>
-  <a href="https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/tag/v1.5"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download Linux"/></a>
+  <a href="https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Linux_Setup_v15.run"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download Linux"/></a>
   <a href="https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases"><img src="https://img.shields.io/badge/All-Releases-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Releases"/></a>
 </p>
 
@@ -50,8 +50,8 @@ recompiled code against the engine's SH-4 interpreter.
 
 Download the graphical installer for your platform to set up this native Dreamcast-to-PC static recompilation port with the interactive **2K DC PC Graphical Launcher**, animated 3D dolphin, and two completely isolated game editions:
 
-- **Windows Installer (`v1.5-beta`):** **[Ecco_the_Dolphin_Online_Setup_v15.exe](https://github.com)** (with 2K intro video, background music, desktop/Start/taskbar shortcuts, and automatic VC++ / disc setup).
-- **Linux / Steam Deck Installer (`v1.5-beta`):** **[Ecco_the_Dolphin_Linux_Setup_v15.run](https://github.com)** (fast prebuilt Vulkan engine setup with `.desktop` application shortcuts).
+- **Windows Installer (`v1.5-beta`):** **[Ecco_the_Dolphin_Online_Setup_v15.exe](https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Online_Setup_v15.exe)** (with 2K intro video, background music, desktop/Start/taskbar shortcuts, and automatic VC++ / disc setup).
+- **Linux / Steam Deck Installer (`v1.5-beta`):** **[Ecco_the_Dolphin_Linux_Setup_v15.run](https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Linux_Setup_v15.run)** (fast prebuilt Vulkan engine setup with `.desktop` application shortcuts).
 - **What's New in v1.5:**
   - **Full Original Soundtrack in Paradox Russian Edition:** extracts all 48 localized `.GDE` level files (full Russian voiceover & fonts) while stripping broken pirate `MUSIC_*.AFS` archives — restoring the complete original Dreamcast CD soundtrack!
   - **In-Launcher Translation & Music Transfer (`[F2 / Y]`):** underwater wave progress bar with bubbles, native `.cdi` / `.chd` / `.gdi` disc parser, and clean overwrite on re-import.
@@ -65,8 +65,8 @@ Download the graphical installer for your platform to set up this native Dreamca
 
 Погрузитесь в нативный ПК-порт **Ecco the Dolphin: Defender of the Future** с фирменным **2K-лаунчером в стиле Dreamcast**, 3D-дельфином и двумя независимыми версиями игры в одном окне:
 
-- **Установщик для Windows (`v1.5-beta`):** Скачайте и запустите **[Ecco_the_Dolphin_Online_Setup_v15.exe](https://github.com)** — мастер установки с фоновой музыкой сам скачает движок, настроит ярлыки (Рабочий стол, меню «Пуск», Панель задач) и подготовит ваши образы дисков (**Europe** `.chd`/`.cue`/`.gdi` и опционально **Paradox RUS** `.cdi`/`.chd`/`.gdi`).
-- **Установщик для Linux / Steam Deck (`v1.5-beta`):** Скачайте **[Ecco_the_Dolphin_Linux_Setup_v15.run](https://github.com)** в папку «Загрузки», откройте терминал и выполните:
+- **Установщик для Windows (`v1.5-beta`):** Скачайте и запустите **[Ecco_the_Dolphin_Online_Setup_v15.exe](https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Online_Setup_v15.exe)** — мастер установки с фоновой музыкой сам скачает движок, настроит ярлыки (Рабочий стол, меню «Пуск», Панель задач) и подготовит ваши образы дисков (**Europe** `.chd`/`.cue`/`.gdi` и опционально **Paradox RUS** `.cdi`/`.chd`/`.gdi`).
+- **Установщик для Linux / Steam Deck (`v1.5-beta`):** Скачайте **[Ecco_the_Dolphin_Linux_Setup_v15.run](https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Linux_Setup_v15.run)** в папку «Загрузки», откройте терминал и выполните:
 ```bash
 chmod +x Ecco_the_Dolphin_Linux_Setup_v15.run
 ./Ecco_the_Dolphin_Linux_Setup_v15.run
