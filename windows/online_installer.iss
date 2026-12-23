@@ -5,11 +5,11 @@ AppVersion=1.6
 AppPublisher=DolphinPS2 / cherryduck
 DefaultDirName={autopf}\Ecco the Dolphin
 DefaultGroupName=Ecco the Dolphin
-OutputDir=/run/media/dolphin/WDC/ECCOEXE/1.6\GITHUB_RELEASE_v15\release_assets
+OutputDir=out
 OutputBaseFilename=Ecco_the_Dolphin_Online_Setup_v16
-SetupIconFile=/run/media/dolphin/WDC/ECCOEXE/1.6\1.4\setup_build\ecco.ico
-WizardSmallImageFile=/run/media/dolphin/WDC/ECCOEXE/1.6\1.4\setup_build\wizard_small.bmp
-UninstallDisplayIcon={app}\ecco.ico
+SetupIconFile=assets\ecco.ico
+WizardSmallImageFile=assets\wizard_small.bmp
+UninstallDisplayIcon=assets\ecco.ico
 ExtraDiskSpaceRequired=209715200
 DirExistsWarning=auto
 WizardSizePercent=115
@@ -31,16 +31,16 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "pin_taskbar"; Description: "Закрепить ярлык на Панели задач"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "/run/media/dolphin/WDC/ECCOEXE/1.6\1.4\setup_build\ecco.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "/run/media/dolphin/WDC/ECCOEXE/1.6\1.4\setup_build\sun_fall.mp3"; DestDir: "{tmp}"; Flags: dontcopy
-Source: "/run/media/dolphin/WDC/ECCOEXE/1.6\1.4\setup_build\sonic.bmp"; DestDir: "{tmp}"; Flags: dontcopy
-Source: "/run/media/dolphin/WDC/ECCOEXE/1.6\1.4\setup_build\textecco.bmp"; DestDir: "{tmp}"; Flags: dontcopy
+Source: "assets\ecco.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "assets\sun_fall.mp3"; DestDir: "{tmp}"; Flags: dontcopy
+Source: "assets\sonic.bmp"; DestDir: "{tmp}"; Flags: dontcopy
+Source: "assets\textecco.bmp"; DestDir: "{tmp}"; Flags: dontcopy
 
 [Icons]
-Name: "{group}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "{app}\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"
+Name: "{group}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "assets\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"
 Name: "{group}\Удалить Ecco the Dolphin"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "{app}\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: desktopicon
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "{app}\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: pin_taskbar
+Name: "{autodesktop}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "assets\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: desktopicon
+Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "assets\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: pin_taskbar
 
 [Run]
 Filename: "{app}\Ecco_the_Dolphin.exe"; Description: "{cm:LaunchProgram,Ecco the Dolphin}"; Flags: nowait postinstall skipifsilent
@@ -77,7 +77,7 @@ begin
   ExtractTemporaryFile('sun_fall.mp3');
   ExtractTemporaryFile('sonic.bmp');
   ExtractTemporaryFile('textecco.bmp');
-  Mp3Path := ExpandConstant('{tmp}\sun_fall.mp3');
+  Mp3Path :=assets\sun_fall.mp3');
 
   mciSendString('open "' + Mp3Path + '" type mpegvideo alias bgm', '', 0, 0);
   mciSendString('play bgm repeat', '', 0, 0);
@@ -101,7 +101,7 @@ begin
   SonicImg.Stretch := True;
   SonicImg.ReplaceColor := clWhite;
   SonicImg.ReplaceWithColor := WizardForm.InnerPage.Color;
-  SonicImg.Bitmap.LoadFromFile(ExpandConstant('{tmp}\sonic.bmp'));
+assets\sonic.bmp'));
   SonicImg.SendToBack;
   WizardForm.DiskSpaceLabel.BringToFront;
 
@@ -114,7 +114,7 @@ begin
   LogoImg.Stretch := True;
   LogoImg.ReplaceColor := clWhite;
   LogoImg.ReplaceWithColor := WizardForm.InnerPage.Color;
-  LogoImg.Bitmap.LoadFromFile(ExpandConstant('{tmp}\textecco.bmp'));
+assets\textecco.bmp'));
   LogoImg.Visible := False;
 
   DiscPage := CreateInputFilePage(wpSelectTasks,
