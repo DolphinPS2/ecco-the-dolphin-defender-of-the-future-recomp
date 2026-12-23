@@ -128,7 +128,7 @@ class FancyEccoLinuxInstaller(tk.Tk):
             shutil.copy2(eu, os.path.join(out_dir, "disc", "ecco_eu" + os.path.splitext(eu)[1]))
             if ru and os.path.isfile(ru):
                 self._set_progress(85, "Перенос русской озвучки Paradox RUS и сохранение музыки...")
-                subprocess.run([sys.executable, os.path.join(self.repo_root, "tools", "extract_paradox_mod.py"), ru, os.path.join(out_dir, "profiles", "paradox_rus", "dreamcomp", "ecco", "mods", "rus_paradox")], check=True)
+                subprocess.run([sys.executable, os.path.join(out_dir, "tools", "extract_paradox_mod.py"), ru, os.path.join(out_dir, "profiles", "paradox_rus", "dreamcomp", "ecco", "mods", "rus_paradox")], check=True)
             self._set_progress(95, "Создание ярлыков .desktop...")
             run_sh = os.path.join(out_dir, "Ecco_the_Dolphin.sh")
             open(run_sh, "w", encoding="utf-8").write(f"#!/usr/bin/env bash\ncd \"{out_dir}\"\nexec python3 \"{out_dir}/launcher.py\" \"$@\"\n")
