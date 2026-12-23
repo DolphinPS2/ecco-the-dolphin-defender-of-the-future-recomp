@@ -26,7 +26,7 @@ jobs:
         with:
           path: port
 
-      - name: Checkout dreamcomp (linux-ecco)
+      - name: Checkout dreamcomp
         uses: actions/checkout@v4
         with:
           repository: DolphinPS2/dreamcomp
@@ -38,15 +38,15 @@ jobs:
         shell: cmd
         run: |
           set PYTHONUTF8=1
-          python -m py_compile port\launcher_src\launcher.py port	ools\extract_paradox_mod.py
-          python dreamcomp	oolsudit.py --repo port assets
+          python -m py_compile port\launcher_src\launcher.py port\tools\extract_paradox_mod.py
+          python dreamcomp\tools\audit.py --repo port assets
 
       - name: Build Native Stub and chdr.dll
         shell: cmd
         run: |
-          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installerswhere.exe" -latest -property installationPath`) do set VSDIR=%%i
-          call "%VSDIR%\VC\Auxiliary\Buildcvars64.bat"
-          cmake -S dreamcomp\engine	hird_party\libchdr -B chdr-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VSDIR=%%i
+          call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S dreamcomp\engine\third_party\libchdr -B chdr-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
           cmake --build chdr-build
           cl /O2 /EHsc port\windows\ecco_stub.cpp /Fe:Ecco_the_Dolphin.exe /link user32.lib shell32.lib /SUBSYSTEM:WINDOWS
 
@@ -54,7 +54,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-win | Out-Null
-          Copy-Item Ecco_the_Dolphin.exe, chdr-build\chdr.dll, port\launcher_src\launcher.py, port	ools\extract_paradox_mod.py, port\windowsuild_windows.bat, port\windowsuild_windows.ps1 dist-win          Compress-Archive -Path dist-win\* -DestinationPath Ecco_the_Dolphin_Win64_BetaKit.zip -Force
+          Copy-Item Ecco_the_Dolphin.exe, chdr-build\chdr.dll, port\launcher_src\launcher.py, port\tools\extract_paradox_mod.py, port\windows\build_windows.bat, port\windows\build_windows.ps1 dist-win\
+          Compress-Archive -Path dist-win\* -DestinationPath Ecco_the_Dolphin_Win64_BetaKit.zip -Force
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
@@ -73,7 +74,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build python3
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build python3 zip
 
       - name: Verify scripts and build cdirip
         run: |
