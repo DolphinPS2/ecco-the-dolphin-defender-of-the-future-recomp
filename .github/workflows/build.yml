@@ -28,26 +28,24 @@ jobs:
           path: dreamcomp
 
       - name: Verify Python and Audit
-        shell: cmd
+        shell: pwsh
         run: |
-          set PYTHONUTF8=1
-          python -m py_compile port\launcher_src\launcher.py port	ools\extract_paradox_mod.py
-          python dreamcomp	oolsudit.py --repo port assets
+          $env:PYTHONUTF8 = "1"
+          python -m py_compile port/launcher_src/launcher.py port/tools/extract_paradox_mod.py
+          python dreamcomp/tools/audit.py --repo port assets
 
       - name: Build Native Stub and chdr.dll
-        shell: cmd
+        shell: pwsh
         run: |
-          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installerswhere.exe" -latest -property installationPath`) do set VSDIR=%%i
-          call "%VSDIR%\VC\Auxiliary\Buildcvars64.bat"
-          cmake -S dreamcomp\engine	hird_party\libchdr -B chdr-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
-          cmake --build chdr-build
-          cl /O2 /EHsc port\windows\ecco_stub.cpp /Fe:Ecco_the_Dolphin.exe /link user32.lib shell32.lib /SUBSYSTEM:WINDOWS
+          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath
+          cmd /c "`"$vs/VC/Auxiliary/Build/vcvars64.bat`" && cmake -S dreamcomp/engine/third_party/libchdr -B chdr-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON && cmake --build chdr-build && cl /O2 /EHsc port/windows/ecco_stub.cpp /Fe:Ecco_the_Dolphin.exe /link user32.lib shell32.lib /SUBSYSTEM:WINDOWS"
 
       - name: Package Windows Beta Kit
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-win | Out-Null
-          Copy-Item Ecco_the_Dolphin.exe, chdr-build\chdr.dll, port\launcher_src\launcher.py, port	ools\extract_paradox_mod.py, port\windowsuild_windows.bat, port\windowsuild_windows.ps1 dist-win          Compress-Archive -Path dist-win\* -DestinationPath Ecco_the_Dolphin_Win64_BetaKit.zip -Force
+          Copy-Item Ecco_the_Dolphin.exe, chdr-build/chdr.dll, port/launcher_src/launcher.py, port/tools/extract_paradox_mod.py, port/windows/build_windows.bat, port/windows/build_windows.ps1 dist-win/
+          Compress-Archive -Path dist-win/* -DestinationPath Ecco_the_Dolphin_Win64_BetaKit.zip -Force
 
       - uses: actions/upload-artifact@v4
         with:
