@@ -101,7 +101,7 @@ begin
   SonicImg.Stretch := True;
   SonicImg.ReplaceColor := clWhite;
   SonicImg.ReplaceWithColor := WizardForm.InnerPage.Color;
-ExpandConstant('{tmp}\sonic.bmp')));
+  SonicImg.Bitmap.LoadFromFile(ExpandConstant('{tmp}\sonic.bmp'));
   SonicImg.SendToBack;
   WizardForm.DiskSpaceLabel.BringToFront;
 
@@ -114,7 +114,7 @@ ExpandConstant('{tmp}\sonic.bmp')));
   LogoImg.Stretch := True;
   LogoImg.ReplaceColor := clWhite;
   LogoImg.ReplaceWithColor := WizardForm.InnerPage.Color;
-ExpandConstant('{tmp}\textecco.bmp')));
+  LogoImg.Bitmap.LoadFromFile(ExpandConstant('{tmp}\textecco.bmp'));
   LogoImg.Visible := False;
 
   DiscPage := CreateInputFilePage(wpSelectTasks,
@@ -231,5 +231,3 @@ begin
     DelTree(ExpandConstant('{app}'), True, True, True);
   end;
 end;
-
-
