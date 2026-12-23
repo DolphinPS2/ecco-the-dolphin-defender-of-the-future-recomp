@@ -52,4 +52,4 @@ jobs:
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
-          gh release create "$TAG" artifacts/*/*.zip --prerelease --title "Ecco the Dolphin PC Port ($TAG)" --notes "Automated beta build from GitHub Actions." || gh release upload "$TAG" artifacts/*/*.zip --clobber
+          gh release create "$TAG" artifacts/*/*.zip -R "${{ github.repository }}" --prerelease --title "Ecco the Dolphin PC Port ($TAG)" --notes "Automated beta build from GitHub Actions." || gh release upload "$TAG" artifacts/*/*.zip -R "${{ github.repository }}" --clobber
