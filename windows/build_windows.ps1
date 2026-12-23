@@ -10,7 +10,7 @@ if (Test-Path "C:\Program Files\LLVM\bin") { $env:Path += ";C:\Program Files\LLV
 $portSrc = Split-Path -Parent $PSScriptRoot
 $root = Split-Path -Parent $portSrc
 $dcDir = Join-Path $env:SystemDrive "EccoBuild\dreamcomp"
-if (-not (Test-Path $dcDir)) { git clone -b linux-ecco --recurse-submodules https://github.com/cherryduck/dreamcomp.git $dcDir }
+if (-not (Test-Path $dcDir)) { git clone -b linux-ecco --recurse-submodules https://github.com/DolphinPS2/dreamcomp.git $dcDir }
 Push-Location $dcDir
 if (-not (Test-Path ".venv")) { python -m venv .venv; .\.venv\Scripts\pip install -e "engine/tools/dcdisc[test]" pillow pygame }
 $portLink = "ports\ecco-the-dolphin-defender-of-the-future-recomp"
