@@ -77,7 +77,7 @@ begin
   ExtractTemporaryFile('sun_fall.mp3');
   ExtractTemporaryFile('sonic.bmp');
   ExtractTemporaryFile('textecco.bmp');
-  Mp3Path :=assets\sun_fall.mp3');
+  Mp3Path := ExpandConstant('{tmp}\sun_fall.mp3');
 
   mciSendString('open "' + Mp3Path + '" type mpegvideo alias bgm', '', 0, 0);
   mciSendString('play bgm repeat', '', 0, 0);
