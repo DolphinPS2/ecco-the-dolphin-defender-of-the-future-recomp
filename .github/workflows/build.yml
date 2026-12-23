@@ -98,7 +98,7 @@ jobs:
 
   publish-beta-release:
     needs: [build-windows-pack, build-linux-pack]
-    if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref, 'beta') || github.event.inputs.release_tag != ''
+    if: ${{ (startsWith(github.ref, 'refs/tags/v') && contains(github.ref, 'beta')) || github.event.inputs.release_tag != '' }}
 runs-on: ubuntu-24.04
 steps:
 - name: Download all artifacts
