@@ -6,7 +6,7 @@ AppPublisher=DolphinPS2 / cherryduck
 DefaultDirName={autopf}\Ecco the Dolphin
 DefaultGroupName=Ecco the Dolphin
 OutputDir=X:\ECCOEXE\GITHUB_RELEASE_v15\release_assets
-OutputBaseFilename=Ecco_the_Dolphin_Online_Setup_v15
+OutputBaseFilename=Ecco_the_Dolphin_Online_Setup_v16
 SetupIconFile=X:\ECCOEXE\1.4\setup_build\ecco.ico
 WizardSmallImageFile=X:\ECCOEXE\1.4\setup_build\wizard_small.bmp
 UninstallDisplayIcon={app}\ecco.ico
@@ -173,7 +173,7 @@ begin
     if (not UseLocalEngine) or NeedVcRedist then begin
       DownloadPage.Clear;
       if not UseLocalEngine then
-        DownloadPage.Add('https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Engine_Win64.zip', 'engine.zip', '');
+        DownloadPage.Add('https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.6-beta1/Ecco_the_Dolphin_Engine_Win64.zip', 'engine.zip', '');
       if NeedVcRedist then
         DownloadPage.Add('https://aka.ms/vs/17/release/vc_redist.x64.exe', 'vc_redist.x64.exe', '');
       DownloadPage.Show;
