@@ -16,9 +16,8 @@ jobs:
       - run: |
           bash -n port/linux/build_linux.sh
           python3 -m py_compile port/launcher_src/launcher.py port/tools/extract_paradox_mod.py port/linux/ecco_linux_installer.py
-          gcc -O2 port/linux/cdirip/*.c -o cdirip
           mkdir -p dist-linux/tools dist-linux/linux
-          cp cdirip port/tools/extract_paradox_mod.py dist-linux/tools/
+          cp port/tools/extract_paradox_mod.py dist-linux/tools/
           cp port/launcher_src/launcher.py dist-linux/
           cp port/linux/build_linux.sh port/linux/ecco_linux_installer.py dist-linux/linux/
           cd dist-linux && zip -r ../Ecco_the_Dolphin_Linux64_BetaKit.zip .
