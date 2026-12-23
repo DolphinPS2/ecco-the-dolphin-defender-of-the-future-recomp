@@ -101,7 +101,7 @@ begin
   SonicImg.Stretch := True;
   SonicImg.ReplaceColor := clWhite;
   SonicImg.ReplaceWithColor := WizardForm.InnerPage.Color;
-assets\sonic.bmp'));
+ExpandConstant('{tmp}\sonic.bmp')));
   SonicImg.SendToBack;
   WizardForm.DiskSpaceLabel.BringToFront;
 
@@ -114,7 +114,7 @@ assets\sonic.bmp'));
   LogoImg.Stretch := True;
   LogoImg.ReplaceColor := clWhite;
   LogoImg.ReplaceWithColor := WizardForm.InnerPage.Color;
-assets\textecco.bmp'));
+ExpandConstant('{tmp}\textecco.bmp')));
   LogoImg.Visible := False;
 
   DiscPage := CreateInputFilePage(wpSelectTasks,
