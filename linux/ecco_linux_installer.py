@@ -52,7 +52,7 @@ class FancyEccoLinuxInstaller(tk.Tk):
         style.configure("Ocean.Horizontal.TProgressbar", troughcolor="#d5e4f2", background="#0e76d9", thickness=18)
         left = tk.Frame(self, bg="#091e3a", width=215); left.pack(side="left", fill="y"); left.pack_propagate(False)
         tk.Label(left, text="SEGA DREAMCAST", fg="#5bb2ff", bg="#091e3a", font=("Sans", 10, "bold")).pack(pady=(16, 2))
-        tk.Label(left, text="NATIVE PC PORT • v1.6-beta1", fg="#a9d4ff", bg="#091e3a", font=("Sans", 8, "bold")).pack(pady=(0, 10))
+        tk.Label(left, text="NATIVE PC PORT • v1.6", fg="#a9d4ff", bg="#091e3a", font=("Sans", 8, "bold")).pack(pady=(0, 10))
         sp = os.path.join(self.assets_dir, "sonic.png")
         if os.path.exists(sp):
             self.imgs["sonic"] = tk.PhotoImage(file=sp); tk.Label(left, image=self.imgs["sonic"], bg="#091e3a", bd=0).pack(pady=6)
