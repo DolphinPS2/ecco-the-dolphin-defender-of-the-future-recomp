@@ -1,98 +1,162 @@
-import os, sys, shutil, tempfile, subprocess, struct, glob, fnmatch
+﻿# -*- coding: utf-8 -*-
+import os, sys, struct, shutil, tempfile, subprocess
 
-PATTERNS = ("*.GDE", "*.GSG", "*.INP", "0GDTEX.PVR", "AUDIO64.DRV", "CONFIG.TXT", "MUSIC_*.AFS", "SOUND/*.KAT")
+def clean_iso_name(raw):
+    idx = raw.find(";")
+    s = raw[:idx] if idx != -1 else raw
+    s = s.strip()
+    return None if (not s or s in ("\x00", "\x01")) else s
 
-def match_name(rel_path):
-    head, _, _ = rel_path.replace("\\", "/").lstrip("/").partition(";")
-    return head if any(fnmatch.fnmatch(head.upper(), p) for p in PATTERNS) else None
-
-def extract_iso_2048(iso_path, out_dir):
-    with open(iso_path, "rb") as f:
-        blob = f.read()
-    pvd_off = blob.find(b"\x01CD001\x01")
+def extract_cdi_native(cdi_path, out_dir, on_progress=None):
+    with open(cdi_path, "rb") as f:
+        d = f.read()
+    pvd_off = d.rfind(b"\x01CD001\x01")
     if pvd_off < 0:
-        raise RuntimeError("PVD not found in ripped ISO")
-    sec_sz = 2336 if (pvd_off % 2048 != 0 and (pvd_off - 8) % 2336 == 0) else 2048
-    data_off = 8 if sec_sz == 2336 else 0
-    pvd_idx = (pvd_off - data_off) // sec_sz
-    base_lba = 11700 - (pvd_idx - 16)
-    pvd = blob[pvd_off : pvd_off + 2048]
-    root_lba, = struct.unpack_from("<I", pvd, 158)
-    root_len, = struct.unpack_from("<I", pvd, 166)
-    def read_sec(lba, size):
-        out = bytearray()
-        rem, cur = size, lba
-        while rem > 0:
-            off = (cur - base_lba) * sec_sz + data_off
-            chunk = min(2048, rem)
-            out.extend(blob[off : off + chunk])
-            rem -= chunk
-            cur += 1
-        return bytes(out)
-    count = 0
-    def walk(lba, length, prefix=""):
-        nonlocal count
-        buf = read_sec(lba, length)
-        off = 0
-        while off + 33 <= len(buf):
-            rl = buf[off]
-            if rl == 0:
-                off = ((off // 2048) + 1) * 2048
-                continue
-            elba, = struct.unpack_from("<I", buf, off + 2)
-            elen, = struct.unpack_from("<I", buf, off + 10)
-            flags = buf[off + 25]
-            nl = buf[off + 32]
-            raw = buf[off + 33 : off + 33 + nl].decode("latin1", errors="ignore")
-            off += rl
-            if raw in ("\x00", "\x01"):
-                continue
-            clean, _, _ = raw.partition(";")
-            rel = f"{prefix}/{clean}" if prefix else clean
-            if flags & 2:
-                walk(elba, elen, rel)
-            else:
-                matched = match_name(rel)
-                if matched:
-                    dst = os.path.join(out_dir, *matched.split("/"))
-                    os.makedirs(os.path.dirname(dst), exist_ok=True)
-                    with open(dst, "wb") as wf:
-                        wf.write(read_sec(elba, elen))
-                    count += 1
-    walk(root_lba, root_len)
-    return count
+        raise RuntimeError("PVD не найден в CDI")
+    sec = 2336 if (pvd_off - 8) % 2336 == 0 or (pvd_off % 2336 != 0 and (pvd_off - 16) % 2352 != 0) else 2352
+    s2_base = pvd_off - 16 * sec
+    tscr_off = d.find(b"TSCR\x10\x00\x04\x00PVRT")
+    s1_base = (tscr_off - 25 * sec) if tscr_off >= 0 else 0
+    root_off = pvd_off + 4 * sec
+    pvd = d[pvd_off : pvd_off + 2048]
+    root_size = int.from_bytes(pvd[166:170], "little")
+    buf_root = b"".join(d[root_off + i * sec : root_off + i * sec + 2048] for i in range((root_size + 2047) // 2048))
+    s2_start_lba = 385099
+    pos = 0
+    while pos < root_size:
+        rl = buf_root[pos]
+        if rl == 0:
+            pos = ((pos // 2048) + 1) * 2048
+            continue
+        nl = buf_root[pos + 32]
+        nm = clean_iso_name(buf_root[pos + 33 : pos + 33 + nl].decode("ascii", "ignore"))
+        if nm == "0.BIN":
+            bin_lba = int.from_bytes(buf_root[pos + 2 : pos + 6], "little")
+            bin_off = d.find(b"\x00\x07\xff\x0f\x00\x12/1122")
+            if bin_off > s2_base:
+                s2_start_lba = bin_lba - ((bin_off - s2_base) // sec)
+            break
+        pos += rl
 
-def extract_from_disc(disc_path, out_dir):
+    def read_sec(lba):
+        off = (s2_base + (lba - s2_start_lba) * sec) if lba >= s2_start_lba else (s1_base + lba * sec)
+        return d[off : off + 2048]
+
+    items = []
+    pos = 0
+    while pos < root_size:
+        rl = buf_root[pos]
+        if rl == 0:
+            pos = ((pos // 2048) + 1) * 2048
+            continue
+        flba = int.from_bytes(buf_root[pos + 2 : pos + 6], "little")
+        fsz = int.from_bytes(buf_root[pos + 10 : pos + 14], "little")
+        flags = buf_root[pos + 25]
+        nl = buf_root[pos + 32]
+        nm = clean_iso_name(buf_root[pos + 33 : pos + 33 + nl].decode("ascii", "ignore"))
+        if nm and nm.upper().endswith(".GDE") and not (flags & 2):
+            items.append((nm, flba, fsz))
+        pos += rl
+
+    total = len(items)
+    for idx, (nm, flba, fsz) in enumerate(items, 1):
+        with open(os.path.join(out_dir, nm), "wb") as wf:
+            rem, s = fsz, flba
+            while rem > 0:
+                ch = read_sec(s)[: min(2048, rem)]
+                wf.write(ch)
+                rem -= len(ch)
+                s += 1
+        if on_progress:
+            on_progress(idx, total, nm)
+    return total
+
+def extract_gdi_native(gdi_path, out_dir, on_progress=None):
+    base_dir = os.path.dirname(os.path.abspath(gdi_path))
+    tracks = []
+    for line in open(gdi_path, "r", encoding="utf-8", errors="ignore").read().splitlines()[1:]:
+        parts = line.strip().split()
+        if len(parts) >= 5:
+            lba, sec_sz, fname = int(parts[1]), int(parts[3]), parts[4].strip('"')
+            tracks.append((lba, sec_sz, os.path.join(base_dir, fname)))
+    tracks.sort(key=lambda x: x[0], reverse=True)
+    handles = [(lba, sec_sz, open(fp, "rb")) for lba, sec_sz, fp in tracks]
+
+    def read_sec(lba):
+        for start_lba, sec_sz, fh in handles:
+            if lba >= start_lba:
+                hdr = 16 if sec_sz == 2352 else 0
+                fh.seek((lba - start_lba) * sec_sz + hdr)
+                return fh.read(2048)
+        return b"\x00" * 2048
+
+    try:
+        pvd = read_sec(45016)
+        root_lba = int.from_bytes(pvd[158:162], "little")
+        root_size = int.from_bytes(pvd[166:170], "little")
+        buf = b"".join(read_sec(root_lba + i) for i in range((root_size + 2047) // 2048))
+        items, pos = [], 0
+        while pos < root_size:
+            rl = buf[pos]
+            if rl == 0:
+                pos = ((pos // 2048) + 1) * 2048
+                continue
+            flba = int.from_bytes(buf[pos + 2 : pos + 6], "little")
+            fsz = int.from_bytes(buf[pos + 10 : pos + 14], "little")
+            flags = buf[pos + 25]
+            nl = buf[pos + 32]
+            nm = clean_iso_name(buf[pos + 33 : pos + 33 + nl].decode("ascii", "ignore"))
+            if nm and nm.upper().endswith(".GDE") and not (flags & 2):
+                items.append((nm, flba, fsz))
+            pos += rl
+        total = len(items)
+        for idx, (nm, flba, fsz) in enumerate(items, 1):
+            with open(os.path.join(out_dir, nm), "wb") as wf:
+                rem, s = fsz, flba
+                while rem > 0:
+                    ch = read_sec(s)[: min(2048, rem)]
+                    wf.write(ch)
+                    rem -= len(ch)
+                    s += 1
+            if on_progress:
+                on_progress(idx, total, nm)
+        return total
+    finally:
+        for _, _, fh in handles:
+            fh.close()
+
+def extract_from_disc(disc_path, out_dir, on_progress=None):
     os.makedirs(out_dir, exist_ok=True)
-    if disc_path.lower().endswith(".cdi"):
-        cdirip = shutil.which("cdirip")
-        if not cdirip:
-            raise RuntimeError("cdirip.exe not found in PATH")
-        tmp_dir = tempfile.mkdtemp(prefix="ecco_cdirip_")
+    for old_f in os.listdir(out_dir):
+        if old_f.upper().startswith("MUSIC_") or old_f.upper() == "SOUND":
+            p = os.path.join(out_dir, old_f)
+            if os.path.isdir(p): shutil.rmtree(p, ignore_errors=True)
+            else: os.remove(p)
+
+    low = disc_path.lower()
+    if low.endswith(".cdi"):
+        count = extract_cdi_native(disc_path, out_dir, on_progress)
+    elif low.endswith(".gdi"):
+        count = extract_gdi_native(disc_path, out_dir, on_progress)
+    elif low.endswith(".chd"):
+        chdman = shutil.which("chdman") or os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "tools", "chdman.exe")
+        if not os.path.exists(chdman):
+            raise RuntimeError("Не найден chdman.exe для CHD")
+        tmp = tempfile.mkdtemp(prefix="ecco_chd_")
         try:
-            subprocess.run([cdirip, os.path.abspath(disc_path), tmp_dir, "-iso"], check=True)
-            isos = sorted(glob.glob(os.path.join(tmp_dir, "tdata*.iso")))
-            if not isos:
-                raise RuntimeError("cdirip produced no data ISO tracks")
-            count = extract_iso_2048(isos[-1], out_dir)
+            gdi_tmp = os.path.join(tmp, "disc.gdi")
+            subprocess.run([chdman, "extractcd", "-i", disc_path, "-o", gdi_tmp], check=True, creationflags=0x08000000)
+            count = extract_gdi_native(gdi_tmp, out_dir, on_progress)
         finally:
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+            shutil.rmtree(tmp, ignore_errors=True)
     else:
-        from dcdisc.image import open_image
-        count = 0
-        with open_image(disc_path) as img:
-            for rel_path, data in img.walk_files():
-                matched = match_name(rel_path)
-                if matched:
-                    dst = os.path.join(out_dir, *matched.split("/"))
-                    os.makedirs(os.path.dirname(dst), exist_ok=True)
-                    with open(dst, "wb") as f:
-                        f.write(data)
-                    count += 1
+        raise RuntimeError("Выберите .cdi, .chd или .gdi")
+
     cfg = os.path.join(os.path.dirname(os.path.dirname(out_dir)), "settings.ini")
-    with open(cfg, "w", encoding="utf-8") as sf:
-        sf.write("mods = rus_paradox\n")
-    print(f"Extracted {count} Paradox RUS mod files into {out_dir}")
+    if not os.path.exists(cfg):
+        with open(cfg, "w", encoding="utf-8") as sf:
+            sf.write("mods = rus_paradox\n")
+    return count
 
 if __name__ == "__main__":
     _, src, dst = sys.argv

@@ -1,14 +1,14 @@
 ﻿[Setup]
 AppId={{8E2C7B41-5D19-4F3A-9C82-1A7E4B6D9F10}
 AppName=Ecco the Dolphin: Defender of the Future
-AppVersion=1.3
+AppVersion=1.5
 AppPublisher=DolphinPS2 / cherryduck
 DefaultDirName={autopf}\Ecco the Dolphin
 DefaultGroupName=Ecco the Dolphin
-OutputDir=C:\Users\dolph\Downloads\Engine
-OutputBaseFilename=Ecco_the_Dolphin_Online_Setup_v13
-SetupIconFile=C:\Users\dolph\Downloads\Engine\setup_build\ecco.ico
-WizardSmallImageFile=C:\Users\dolph\Downloads\Engine\setup_build\wizard_small.bmp
+OutputDir=X:\ECCOEXE\GITHUB_RELEASE_v15\release_assets
+OutputBaseFilename=Ecco_the_Dolphin_Online_Setup_v15
+SetupIconFile=X:\ECCOEXE\1.4\setup_build\ecco.ico
+WizardSmallImageFile=X:\ECCOEXE\1.4\setup_build\wizard_small.bmp
 UninstallDisplayIcon={app}\ecco.ico
 ExtraDiskSpaceRequired=209715200
 DirExistsWarning=auto
@@ -31,10 +31,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "pin_taskbar"; Description: "Закрепить ярлык на Панели задач"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "C:\Users\dolph\Downloads\Engine\setup_build\ecco.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\dolph\Downloads\Engine\setup_build\sun_fall.mp3"; DestDir: "{tmp}"; Flags: dontcopy
-Source: "C:\Users\dolph\Downloads\Engine\setup_build\sonic.bmp"; DestDir: "{tmp}"; Flags: dontcopy
-Source: "C:\Users\dolph\Downloads\Engine\setup_build\textecco.bmp"; DestDir: "{tmp}"; Flags: dontcopy
+Source: "X:\ECCOEXE\1.4\setup_build\ecco.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "X:\ECCOEXE\1.4\setup_build\sun_fall.mp3"; DestDir: "{tmp}"; Flags: dontcopy
+Source: "X:\ECCOEXE\1.4\setup_build\sonic.bmp"; DestDir: "{tmp}"; Flags: dontcopy
+Source: "X:\ECCOEXE\1.4\setup_build\textecco.bmp"; DestDir: "{tmp}"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "{app}\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"
@@ -167,13 +167,13 @@ begin
     end;
   end else if CurPageID = wpReady then begin
     NeedVcRedist := not FileExists(ExpandConstant('{sys}\vcruntime140_1.dll'));
-    LocalEnginePath := AddBackslash(ExtractFilePath(ExpandConstant('{srcexe}'))) + 'Ecco_the_Dolphin_Engine_Win64_NEW.zip';
+    LocalEnginePath := AddBackslash(ExtractFilePath(ExpandConstant('{srcexe}'))) + 'Ecco_the_Dolphin_Engine_Win64_v15.zip';
     UseLocalEngine := FileExists(LocalEnginePath);
 
     if (not UseLocalEngine) or NeedVcRedist then begin
       DownloadPage.Clear;
       if not UseLocalEngine then
-        DownloadPage.Add('https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.3/Ecco_the_Dolphin_Engine_Win64.zip', 'engine.zip', '');
+        DownloadPage.Add('https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.5/Ecco_the_Dolphin_Engine_Win64.zip', 'engine.zip', '');
       if NeedVcRedist then
         DownloadPage.Add('https://aka.ms/vs/17/release/vc_redist.x64.exe', 'vc_redist.x64.exe', '');
       DownloadPage.Show;
@@ -231,3 +231,5 @@ begin
     DelTree(ExpandConstant('{app}'), True, True, True);
   end;
 end;
+
+
