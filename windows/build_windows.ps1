@@ -22,14 +22,14 @@ $env:DCDISC_LIBCHDR = (Resolve-Path ".deps\libchdr-build\chdr.dll").Path
 .\.venv\Scripts\python tools/dc.py deps
 .\.venv\Scripts\python tools/dc.py setup $portLink --disc "$discEu"
 Remove-Item "$portLink\build" -Recurse -Force -ErrorAction SilentlyContinue
-cmake -S $portLink -B "$portLink\build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DDREAMCOMP_DIR="$dcDir" -DDREAMCOMP_FRONTEND=OFF
+cmake -S $portLink -B "$portLink\build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DDREAMCOMP_DIR="$dcDir" -DDREAMCOMP_FRONTEND=ON
 .\.venv\Scripts\python tools/dc.py build $portLink
 $outDir = Join-Path $root "Ecco_the_Dolphin_Windows"
 New-Item -ItemType Directory -Force -Path "$outDir\engine", "$outDir\disc", "$outDir\profiles\europe\dreamcomp\ecco", "$outDir\profiles\paradox_rus\dreamcomp\ecco" | Out-Null
 Copy-Item "$portLink\build\game\ecco-the-dolphin-defender-of-the-future-recomp.exe" "$outDir\engine\" -Force
 Copy-Item ".deps\SDL3-*\lib\x64\SDL3.dll" "$outDir\engine\" -Force -ErrorAction SilentlyContinue
 Copy-Item ".deps\libchdr-build\chdr.dll" "$outDir\engine\" -Force -ErrorAction SilentlyContinue
-Copy-Item "$portLink\game\ecco.toml", "$portLink\game\hud_overrides.ini" "$outDir\engine\" -Force -ErrorAction SilentlyContinue
+Copy-Item "$portLink\game\ecco.toml", "$portLink\game\hud_overrides.ini" "$outDir\engine\" -Force -ErrorAction SilentlyContinue; Copy-Item "$portSrc\frontend" "$outDir\frontend" -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item -LiteralPath $discEu -Destination "$outDir\disc\ecco_eu$([IO.Path]::GetExtension($discEu))" -Force
 $ProgressPreference = "SilentlyContinue"; Write-Host "Downloading DC PC Launcher (83 MB)..." -ForegroundColor Cyan
 $z = "$env:TEMP\ecco_launcher.zip"

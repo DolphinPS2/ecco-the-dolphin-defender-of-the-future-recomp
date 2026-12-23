@@ -37,10 +37,10 @@ Source: "assets\sonic.bmp"; DestDir: "{tmp}"; Flags: dontcopy
 Source: "assets\textecco.bmp"; DestDir: "{tmp}"; Flags: dontcopy
 
 [Icons]
-Name: "{group}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "assets\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"
+Name: "{group}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "{app}\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"
 Name: "{group}\Удалить Ecco the Dolphin"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "assets\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: desktopicon
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "assets\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: pin_taskbar
+Name: "{autodesktop}\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "{app}\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: desktopicon
+Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Ecco the Dolphin"; Filename: "{app}\Ecco_the_Dolphin.exe"; IconFilename: "{app}\ecco.ico"; AppUserModelID: "DolphinPS2.EccoDefender.Launcher"; Tasks: pin_taskbar
 
 [Run]
 Filename: "{app}\Ecco_the_Dolphin.exe"; Description: "{cm:LaunchProgram,Ecco the Dolphin}"; Flags: nowait postinstall skipifsilent
