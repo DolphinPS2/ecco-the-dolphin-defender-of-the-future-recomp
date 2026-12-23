@@ -98,7 +98,7 @@ class FancyEccoLinuxInstaller(tk.Tk):
         self.after(0, lambda: (self.prog.configure(value=val), self.status_var.set(text)))
 
     def _get_pkg(self, fn, url, dst, lbl, p0, p1):
-        for folder in (self.launch_dir, "/run/media/dolphin/WDC/ECCOEXE/LINUX_v15"):
+        for folder in (self.launch_dir,):
             cand = os.path.join(folder, fn)
             if os.path.isfile(cand):
                 self._set_progress((p0 + p1) / 2, f"{lbl}: копирование локального архива...")
@@ -117,10 +117,10 @@ class FancyEccoLinuxInstaller(tk.Tk):
             out_dir = os.path.abspath(os.path.expanduser(self.install_dir.get().strip()))
             eu, ru = os.path.abspath(self.eu_disc.get().strip()), (os.path.abspath(self.ru_disc.get().strip()) if self.ru_disc.get().strip() else "")
             os.makedirs(out_dir, exist_ok=True)
-            tmp_l = os.path.join(tempfile.gettempdir(), "ecco_l_v15.zip")
+            tmp_l = os.path.join(tempfile.gettempdir(), "ecco_l_v16.zip")
             self._get_pkg("Ecco_the_Dolphin_DC_PC_Launcher_Win_Linux.zip", LAUNCHER_ZIP_URL, tmp_l, "2K-лаунчер", 5, 45)
             with zipfile.ZipFile(tmp_l, "r") as zf: zf.extractall(out_dir)
-            tmp_e = os.path.join(tempfile.gettempdir(), "ecco_e_v15.zip")
+            tmp_e = os.path.join(tempfile.gettempdir(), "ecco_e_v16.zip")
             self._get_pkg("Ecco_the_Dolphin_Engine_Linux64.zip", ENGINE_ZIP_URL, tmp_e, "Движок Linux x64", 50, 75)
             with zipfile.ZipFile(tmp_e, "r") as zf: zf.extractall(out_dir)
             os.chmod(os.path.join(out_dir, "engine", "ecco-the-dolphin-defender-of-the-future-recomp"), 0o755)
