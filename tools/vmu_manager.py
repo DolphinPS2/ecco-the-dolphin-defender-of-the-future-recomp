@@ -197,7 +197,13 @@ def import_vmi_or_vms(card: VmuCard, file_path: str) -> str:
 def export_entry_vmi_vms(entry: dict, out_dir: str) -> str:
     os.makedirs(out_dir, exist_ok=True)
     base = entry["name"].strip() or "ECCO_SAVE"
-    res = base[:8].ljust(8, "\x00").encode("ascii", errors="replace")
+    if "." in base:
+        stem, ext = base.split(".", 1)
+        clean_ext = "".join(c if c.isalnum() else "S" for c in ext)[:3]
+        res_str = (stem[:5] + clean_ext)[:8]
+    else:
+        res_str = base[:8]
+    res = res_str.ljust(8, "\x00").encode("ascii", errors="replace")
     vms_bytes = bytearray(entry["raw"])
     if len(vms_bytes) >= 0x48: struct.pack_into("<H", vms_bytes, 0x46, calc_vms_crc(vms_bytes))
     vmi = bytearray(108)
@@ -212,7 +218,7 @@ def export_entry_vmi_vms(entry: dict, out_dir: str) -> str:
     struct.pack_into("<HI", vmi, 0x64, (0x02 if entry["ftype"] == 0xCC else 0) | (0x01 if entry["copy"] else 0), len(vms_bytes))
     vmi_out = os.path.join(out_dir, f"{base}.VMI")
     with open(vmi_out, "wb") as f: f.write(vmi)
-    with open(os.path.join(out_dir, f"{base[:8]}.VMS"), "wb") as f: f.write(vms_bytes)
+    with open(os.path.join(out_dir, f"{res_str}.VMS"), "wb") as f: f.write(vms_bytes)
     return vmi_out
 
 def pick_file_dialog(title: str, save_dir=False) -> str:
