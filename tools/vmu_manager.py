@@ -277,22 +277,22 @@ class VmuManagerOverlay:
                 if not self.entries: raise RuntimeError("Карта пуста")
                 d = pick_file_dialog("Папка для экспорта", save_dir=True)
                 if not d: return
-                res = export_entry_vmi_vms(self.entries[self.sel_row], d); self.status_msg = f"ЭКСПОРТ: {os.path.basename(res)}"
+                res = export_entry_vmi_vms(self.entries[self.sel_row], d); self.status_msg = f"ЭКСПОРТ / EXPORTED: {os.path.basename(res)}"
             elif self.action_idx == 2:
                 if not self.entries: raise RuntimeError("Нет слота")
                 e = self.entries[self.sel_row]
                 self.cards[other_idx].write_vms(e["name"], e["raw"], ftype=e["ftype"], copy_flag=e["copy"], hdr_off=e["hdr_off"])
-                self.reload(); self.status_msg = f"СКОПИРОВАНО В {'EUROPE' if other_idx == 0 else 'PARADOX RUS'}"
+                self.reload(); self.status_msg = f"СКОПИРОВАНО / COPIED -> {'EUROPE' if other_idx == 0 else 'PARADOX RUS'}"
             elif self.action_idx == 3:
-                bp = card.create_backup("manual"); self.status_msg = f"БЭКАП: {os.path.basename(bp)}"
+                bp = card.create_backup("manual"); self.status_msg = f"БЭКАП / BACKUP: {os.path.basename(bp)}"
             elif self.action_idx == 4:
                 bdir = os.path.join(os.path.dirname(card.path), "vmu_backups")
                 snaps = sorted([os.path.join(bdir, x) for x in os.listdir(bdir) if x.endswith(".bin")]) if os.path.isdir(bdir) else []
                 if not snaps: raise RuntimeError("Бэкапы не найдены")
-                shutil.copy2(snaps[-1], card.path); self.reload(); self.status_msg = f"ОТКАТ: {os.path.basename(snaps[-1])}"
+                shutil.copy2(snaps[-1], card.path); self.reload(); self.status_msg = f"ОТКАТ / RESTORED: {os.path.basename(snaps[-1])}"
             elif self.action_idx == 5:
                 if not self.entries: raise RuntimeError("Карта пуста")
-                nm = self.entries[self.sel_row]["name"]; card.delete_entry(self.entries[self.sel_row]); self.reload(); self.status_msg = f"УДАЛЕНО: {nm}"
+                nm = self.entries[self.sel_row]["name"]; card.delete_entry(self.entries[self.sel_row]); self.reload(); self.status_msg = f"УДАЛЕНО / DELETED: {nm}"
             self.status_col = (140, 255, 185); self.snd_ok and self.snd_ok.play()
         except Exception as ex:
             self.status_msg, self.status_col = f"ОШИБКА: {str(ex)[:60]}", (255, 135, 135); self.snd_back and self.snd_back.play()
@@ -312,7 +312,7 @@ class VmuManagerOverlay:
         if 240 <= py <= 305:
             if 300 <= px <= 820 and self.prof_idx != 0: self.prof_idx, self.sel_row = 0, 0; self.reload(); self.snd_sel and self.snd_sel.play()
             elif 850 <= px <= 1370 and self.prof_idx != 1: self.prof_idx, self.sel_row = 1, 0; self.reload(); self.snd_sel and self.snd_sel.play()
-            elif 2040 <= px <= 2270: self.snd_back and self.snd_back.play(); self.close()
+            elif 1880 <= px <= 2270: self.snd_back and self.snd_back.play(); self.close()
         elif 340 <= py <= 980 and 0 <= (py - 340) // 80 < len(self.entries):
             self.sel_row = (py - 340) // 80; self.snd_sel and self.snd_sel.play()
         elif 1020 <= py <= 1160 and 300 <= px <= 2280:
@@ -334,7 +334,7 @@ class VmuManagerOverlay:
             pygame.draw.rect(surf, (0, 235, 255, 240) if act else (70, 140, 180, 120), r, width=2, border_radius=12)
             lbl = self.f_sub.render(pname, True, (240, 252, 255) if act else (150, 195, 220))
             surf.blit(lbl, (r.centerx - lbl.get_width() // 2, r.centery - lbl.get_height() // 2))
-        rc = pygame.Rect(2040, 240, 220, 62)
+        rc = pygame.Rect(1880, 240, 380, 62)
         pygame.draw.rect(surf, (140, 45, 65, 170), rc, border_radius=12); pygame.draw.rect(surf, (255, 130, 150, 200), rc, width=2, border_radius=12)
         lc = self.f_sub.render("ЗАКРЫТЬ / CLOSE [ESC]", True, (255, 220, 225)); surf.blit(lc, (rc.centerx - lc.get_width() // 2, rc.centery - lc.get_height() // 2))
         lb = pygame.Rect(300, 330, 1960, 660)
@@ -342,8 +342,8 @@ class VmuManagerOverlay:
         if not self.entries:
             et1 = self.f_sub.render("КАРТА ПАМЯТИ ПУСТА — ИМПОРТИРУЙТЕ .VMI/.VMS ИЛИ НАЧНИТЕ НОВУЮ ИГРУ", True, (150, 208, 240))
             et2 = self.f_small.render("MEMORY CARD IS EMPTY — IMPORT .VMI/.VMS OR START A NEW GAME", True, (105, 165, 200))
-            surf.blit(et1, (px + (pw - et1.get_width()) // 2, ly + 158))
-            surf.blit(et2, (px + (pw - et2.get_width()) // 2, ly + 194))
+            surf.blit(et1, (lb.centerx - et1.get_width() // 2, lb.centery - 34))
+            surf.blit(et2, (lb.centerx - et2.get_width() // 2, lb.centery + 8))
         else:
             for idx, ent in enumerate(self.entries[:8]):
                 rr = pygame.Rect(316, 342 + idx * 80, 1928, 72); is_s = (idx == self.sel_row)

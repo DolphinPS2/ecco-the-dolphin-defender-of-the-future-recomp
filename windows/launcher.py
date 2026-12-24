@@ -211,7 +211,8 @@ def main():
                     elif r_eu.collidepoint(e.pos) and not patch_state['active']: sel, launching = 0, True; snd_ok and snd_ok.play(); pygame.mixer.fadeout(700)
                     elif r_ru.collidepoint(e.pos): sel, launching = 1, True; snd_ok and snd_ok.play(); pygame.mixer.fadeout(700)
         if vmu_ui.active:
-            for j in joys:
+            for j in list(joys):
+              try:
                 if not j.get_init() or joy_cd > 0: continue
                 nb = j.get_numbuttons()
                 if nb > 1 and j.get_button(1): joy_cd = 0.25; vmu_ui.handle_key(pygame.K_ESCAPE); break
@@ -225,6 +226,7 @@ def main():
                     elif hy < 0: joy_cd = 0.2; vmu_ui.handle_key(pygame.K_DOWN); break
                     elif hx < 0: joy_cd = 0.2; vmu_ui.handle_key(pygame.K_LEFT); break
                     elif hx > 0: joy_cd = 0.2; vmu_ui.handle_key(pygame.K_RIGHT); break
+              except pygame.error: pass
         elif not launching:
             for j in joys:
                 if not j.get_init(): continue
