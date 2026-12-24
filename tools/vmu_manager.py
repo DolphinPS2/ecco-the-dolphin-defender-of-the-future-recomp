@@ -250,13 +250,13 @@ class VmuManagerOverlay:
         self.f_sub = pygame.font.SysFont("DejaVu Sans", 22, bold=True)
         self.f_row = pygame.font.SysFont("DejaVu Sans", 23, bold=True)
         self.f_small = pygame.font.SysFont("DejaVu Sans", 19)
-        self.actions = ["ИМПОРТ (.VMI/.VMS)", "ЭКСПОРТ (.VMI/.VMS)", "В СОСЕДНИЙ ПРОФИЛЬ", "БЭКАП КАРТЫ", "ОТКАТ ИЗ БЭКАПА", "УДАЛИТЬ СЛОТ"]
+        self.actions = ["ИМПОРТ / IMPORT (.VMI/.VMS)", "ЭКСПОРТ / EXPORT (.VMI/.VMS)", "В ДРУГОЙ ПРОФИЛЬ / COPY PROFILE", "БЭКАП / BACKUP CARD", "ОТКАТ / RESTORE BACKUP", "УДАЛИТЬ / DELETE SLOT"]
         self.cards, self.entries = {}, []
 
     def open(self, initial_prof: int):
         self.active, self.prof_idx, self.sel_row, self.action_idx = True, initial_prof, 0, 0
         self.reload()
-        self.status_msg, self.status_col = "МЕНЕДЖЕР КАРТЫ ПАМЯТИ VMU A1 (АВТОБЭКАП АКТИВЕН)", (165, 230, 255)
+        self.status_msg, self.status_col = "VMU A1 SAVE MANAGER  •  АВТОБЭКАП АКТИВЕН / AUTO-BACKUP ACTIVE", (165, 230, 255)
 
     def close(self): self.active = False
 
@@ -325,7 +325,7 @@ class VmuManagerOverlay:
         panel = pygame.Rect(240, 140, 2080, 1160)
         pygame.draw.rect(surf, (8, 28, 52, 232), panel, border_radius=22)
         pygame.draw.rect(surf, (0, 229, 255, 190), panel, width=3, border_radius=22)
-        surf.blit(self.f_title.render("МЕНЕДЖЕР КАРТЫ ПАМЯТИ VMU (A1)", True, (195, 245, 255)), (300, 175))
+        surf.blit(self.f_title.render("МЕНЕДЖЕР КАРТЫ ПАМЯТИ VMU (A1)  •  VMU SAVE MANAGER", True, (195, 245, 255)), (300, 175))
         info = self.f_sub.render(f"СВОБОДНО: {self.cards[self.prof_idx].free_blocks()}/{USER_BLOCKS} БЛ. | [TAB/LB-RB] ПРОФИЛЬ | [ESC/B] ЗАКРЫТЬ", True, (130, 215, 245))
         surf.blit(info, (2260 - info.get_width(), 185))
         for i, pname in enumerate(("ПРОФИЛЬ: EUROPE (EN/FR/DE/ES)", "ПРОФИЛЬ: PARADOX RUS")):
@@ -336,12 +336,14 @@ class VmuManagerOverlay:
             surf.blit(lbl, (r.centerx - lbl.get_width() // 2, r.centery - lbl.get_height() // 2))
         rc = pygame.Rect(2040, 240, 220, 62)
         pygame.draw.rect(surf, (140, 45, 65, 170), rc, border_radius=12); pygame.draw.rect(surf, (255, 130, 150, 200), rc, width=2, border_radius=12)
-        lc = self.f_sub.render("ЗАКРЫТЬ [ESC]", True, (255, 220, 225)); surf.blit(lc, (rc.centerx - lc.get_width() // 2, rc.centery - lc.get_height() // 2))
+        lc = self.f_sub.render("ЗАКРЫТЬ / CLOSE [ESC]", True, (255, 220, 225)); surf.blit(lc, (rc.centerx - lc.get_width() // 2, rc.centery - lc.get_height() // 2))
         lb = pygame.Rect(300, 330, 1960, 660)
         pygame.draw.rect(surf, (5, 18, 36, 200), lb, border_radius=14); pygame.draw.rect(surf, (45, 130, 175, 130), lb, width=2, border_radius=14)
         if not self.entries:
-            et = self.f_sub.render("КАРТА ПАМЯТИ ПУСТА — ИМПОРТИРУЙТЕ .VMI/.VMS ИЛИ НАЧНИТЕ НОВУЮ ИГРУ", True, (140, 195, 225))
-            surf.blit(et, (lb.centerx - et.get_width() // 2, lb.centery - et.get_height() // 2))
+            et1 = self.f_sub.render("КАРТА ПАМЯТИ ПУСТА — ИМПОРТИРУЙТЕ .VMI/.VMS ИЛИ НАЧНИТЕ НОВУЮ ИГРУ", True, (150, 208, 240))
+            et2 = self.f_sm.render("MEMORY CARD IS EMPTY — IMPORT .VMI/.VMS OR START A NEW GAME", True, (105, 165, 200))
+            surf.blit(et1, (px + (pw - et1.get_width()) // 2, ly + 158))
+            surf.blit(et2, (px + (pw - et2.get_width()) // 2, ly + 194))
         else:
             for idx, ent in enumerate(self.entries[:8]):
                 rr = pygame.Rect(316, 342 + idx * 80, 1928, 72); is_s = (idx == self.sel_row)
