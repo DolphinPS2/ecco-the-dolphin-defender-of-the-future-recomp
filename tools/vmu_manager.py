@@ -325,7 +325,7 @@ class VmuManagerOverlay:
         panel = pygame.Rect(240, 140, 2080, 1160)
         pygame.draw.rect(surf, (8, 28, 52, 232), panel, border_radius=22)
         pygame.draw.rect(surf, (0, 229, 255, 190), panel, width=3, border_radius=22)
-        surf.blit(self.f_title.render("МЕНЕДЖЕР КАРТЫ ПАМЯТИ VMU (A1)  •  VMU SAVE MANAGER", True, (195, 245, 255)), (300, 175))
+        surf.blit(self.f_title.render("КАРТА ПАМЯТИ VMU (A1)  •  VMU MANAGER", True, (195, 245, 255)), (300, 175))
         info = self.f_sub.render(f"СВОБОДНО: {self.cards[self.prof_idx].free_blocks()}/{USER_BLOCKS} БЛ. | [TAB/LB-RB] ПРОФИЛЬ | [ESC/B] ЗАКРЫТЬ", True, (130, 215, 245))
         surf.blit(info, (2260 - info.get_width(), 185))
         for i, pname in enumerate(("ПРОФИЛЬ: EUROPE (EN/FR/DE/ES)", "ПРОФИЛЬ: PARADOX RUS")):
@@ -341,7 +341,7 @@ class VmuManagerOverlay:
         pygame.draw.rect(surf, (5, 18, 36, 200), lb, border_radius=14); pygame.draw.rect(surf, (45, 130, 175, 130), lb, width=2, border_radius=14)
         if not self.entries:
             et1 = self.f_sub.render("КАРТА ПАМЯТИ ПУСТА — ИМПОРТИРУЙТЕ .VMI/.VMS ИЛИ НАЧНИТЕ НОВУЮ ИГРУ", True, (150, 208, 240))
-            et2 = self.f_sm.render("MEMORY CARD IS EMPTY — IMPORT .VMI/.VMS OR START A NEW GAME", True, (105, 165, 200))
+            et2 = self.f_small.render("MEMORY CARD IS EMPTY — IMPORT .VMI/.VMS OR START A NEW GAME", True, (105, 165, 200))
             surf.blit(et1, (px + (pw - et1.get_width()) // 2, ly + 158))
             surf.blit(et2, (px + (pw - et2.get_width()) // 2, ly + 194))
         else:
