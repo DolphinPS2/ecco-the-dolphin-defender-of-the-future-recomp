@@ -163,6 +163,11 @@ def main():
     snd_surf, snd_mus = load_snd("surf.mp3", 0.42), load_snd("music.mp3", 0.75)
     if snd_surf: snd_surf.play(loops=-1, fade_ms=1200)
     if snd_mus: snd_mus.play(loops=-1, fade_ms=1500)
+    tdir = os.path.join(BASE_DIR, "tools")
+    if tdir not in sys.path: sys.path.insert(0, tdir)
+    from vmu_manager import VmuManagerOverlay
+    vmu_ui = VmuManagerOverlay(BASE_DIR, snd_sel=snd_sel, snd_ok=snd_ok, snd_back=snd_back)
+    vmu_btn_rect = pygame.Rect((W - 760) // 2, 1142, 760, 44)
     streams = [
         GPUVideoStream(renderer, os.path.join(MEDIA_DIR, "ocean_2k.mp4"), W, H, False),
         GPUVideoStream(renderer, os.path.join(MEDIA_DIR, "dolphin_3d.webm"), 1600, 1200, True),
@@ -185,8 +190,12 @@ def main():
         for e in pygame.event.get():
             if e.type == pygame.QUIT: running = False
             elif e.type == pygame.JOYDEVICEADDED: j = pygame.joystick.Joystick(e.device_index); j.init(); joys.append(j)
+            elif vmu_ui.active:
+                if e.type == pygame.KEYDOWN: vmu_ui.handle_key(e.key)
+                elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1: vmu_ui.handle_click(e.pos)
             elif not launching:
                 if e.type == pygame.KEYDOWN:
+                    if e.key == pygame.K_F3: snd_sel and snd_sel.play(); vmu_ui.open(sel)
                     if e.key in (pygame.K_LEFT, pygame.K_a) and sel != 0: sel = 0; snd_sel and snd_sel.play()
                     elif e.key in (pygame.K_RIGHT, pygame.K_d) and sel != 1: sel = 1; snd_sel and snd_sel.play()
                     elif e.key == pygame.K_F2: snd_sel and snd_sel.play(); trigger_patch_dialog()
@@ -196,16 +205,33 @@ def main():
                     if r_eu.collidepoint(e.pos) and sel != 0: sel = 0; snd_sel and snd_sel.play()
                     elif r_ru.collidepoint(e.pos) and sel != 1: sel = 1; snd_sel and snd_sel.play()
                 elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-                    if net_rect.collidepoint(e.pos): snd_sel and snd_sel.play(); win.minimize(); webbrowser.open('https://dreampipe.net')
+                    if vmu_btn_rect.collidepoint(e.pos): snd_sel and snd_sel.play(); vmu_ui.open(sel)
+                    elif net_rect.collidepoint(e.pos): snd_sel and snd_sel.play(); win.minimize(); webbrowser.open('https://dreampipe.net')
                     elif badge_rect.collidepoint(e.pos): snd_sel and snd_sel.play(); trigger_patch_dialog()
                     elif r_eu.collidepoint(e.pos) and not patch_state['active']: sel, launching = 0, True; snd_ok and snd_ok.play(); pygame.mixer.fadeout(700)
                     elif r_ru.collidepoint(e.pos): sel, launching = 1, True; snd_ok and snd_ok.play(); pygame.mixer.fadeout(700)
-        if not launching:
+        if vmu_ui.active:
+            for j in joys:
+                if not j.get_init() or joy_cd > 0: continue
+                nb = j.get_numbuttons()
+                if nb > 1 and j.get_button(1): joy_cd = 0.25; vmu_ui.handle_key(pygame.K_ESCAPE); break
+                elif nb > 2 and j.get_button(2): joy_cd = 0.3; vmu_ui.handle_key(pygame.K_ESCAPE); break
+                elif nb > 0 and j.get_button(0): joy_cd = 0.3; vmu_ui.handle_key(pygame.K_RETURN); break
+                elif nb > 4 and j.get_button(4): joy_cd = 0.25; vmu_ui.handle_key(pygame.K_TAB); break
+                elif nb > 5 and j.get_button(5): joy_cd = 0.25; vmu_ui.handle_key(pygame.K_TAB); break
+                if j.get_numhats() > 0:
+                    hx, hy = j.get_hat(0)
+                    if hy > 0: joy_cd = 0.2; vmu_ui.handle_key(pygame.K_UP); break
+                    elif hy < 0: joy_cd = 0.2; vmu_ui.handle_key(pygame.K_DOWN); break
+                    elif hx < 0: joy_cd = 0.2; vmu_ui.handle_key(pygame.K_LEFT); break
+                    elif hx > 0: joy_cd = 0.2; vmu_ui.handle_key(pygame.K_RIGHT); break
+        elif not launching:
             for j in joys:
                 if not j.get_init(): continue
                 nb = j.get_numbuttons()
                 if any(nb > b and j.get_button(b) for b in (0, 7, 9, 11)) and not patch_state['active']: launching = True;
                 if (nb > 3 and j.get_button(3)) and joy_cd <= 0: joy_cd = 0.4; snd_sel and snd_sel.play(); trigger_patch_dialog(); break
+                if (nb > 2 and j.get_button(2)) and joy_cd <= 0: joy_cd = 0.35; snd_sel and snd_sel.play(); vmu_ui.open(sel); break
                 if launching: snd_ok and snd_ok.play(); pygame.mixer.fadeout(700); break
                 # B disabled from quitting launcher
                 if joy_cd <= 0:
@@ -236,6 +262,20 @@ def main():
             renderer.blit(tex, dest=pygame.Rect(cx - sw // 2, int(1080 + 22 * (1.0 - w_f) - sh // 2), sw, sh))
         net_rect = draw_dreampipe_beacon(t_anim, pygame.mouse.get_pos())
         badge_rect = draw_progress_bar(t_anim)
+        vs = pygame.Surface((760, 44), pygame.SRCALPHA)
+        vhov = vmu_btn_rect.collidepoint(pygame.mouse.get_pos())
+        vpulse = 0.5 + 0.5 * math.sin(t_anim * 1.6 + 1.2)
+        valpha = 165 if vhov else int(26 + 34 * vpulse)
+        vcol = (180, 240, 255) if vhov else (130, 205, 245)
+        vglyphs = [net_font.render(ch, True, vcol) for ch in "[F3 / X] МЕНЕДЖЕР СОХРАНЕНИЙ VMU"]
+        vcx = (760 - sum(g.get_width() for g in vglyphs)) // 2 - int(math.sin(t_anim * 1.1) * 5.0)
+        for vi, vg in enumerate(vglyphs):
+            vg.set_alpha(valpha)
+            vs.blit(vg, (vcx, (44 - vg.get_height()) // 2 + int(math.sin(t_anim * 2.2 + vi * 0.45 + 0.8) * 3.0)))
+            vcx += vg.get_width()
+        vtex = Texture.from_surface(renderer, vs); vtex.blend_mode = pygame.BLENDMODE_BLEND
+        renderer.blit(vtex, dest=vmu_btn_rect)
+        if vmu_ui.active: vmu_ui.draw(renderer, t_anim)
         if not launching and fade > 0: fade = max(0.0, fade - dt * 320.0)
         elif launching:
             l_timer += dt; fade = min(255.0, fade + dt * 380.0)
