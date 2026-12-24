@@ -19,16 +19,24 @@ def calc_vms_crc(data: bytes) -> int:
 def bcd_byte(v: int) -> int: return ((v // 10) << 4) | (v % 10)
 def from_bcd(b: int) -> int: return ((b >> 4) * 10) + (b & 0x0F)
 
+def repair_vmu_root(buf: bytearray):
+    root = ROOT_BLOCK * BLOCK_SIZE
+    buf[root:root + 16] = b"U" * 16
+    buf[root + 0x10:root + 0x15] = bytes([0x01, 0xFF, 0xFF, 0xFF, 0x64])
+    struct.pack_into("<HHHHHHH", buf, root + 0x40, 255, 0, 255, FAT_BLOCK, 1, DIR_START, DIR_BLOCKS)
+    buf[root + 0x4E] = 5
+    struct.pack_into("<HH", buf, root + 0x50, USER_BLOCKS, 31)
+    buf[root + 0x56] = 0x80
+
 def format_vmu_image() -> bytearray:
     buf = bytearray(VMU_SIZE)
     root = ROOT_BLOCK * BLOCK_SIZE
-    buf[root:root + 16] = b"U" * 16
     now = datetime.datetime.now()
     buf[root + 0x30:root + 0x38] = bytes([
         bcd_byte(now.year // 100), bcd_byte(now.year % 100), bcd_byte(now.month), bcd_byte(now.day),
         bcd_byte(now.hour), bcd_byte(now.minute), bcd_byte(now.second), now.weekday()
     ])
-    struct.pack_into("<HHHHHH", buf, root + 0x44, FAT_BLOCK, 1, DIR_START, DIR_BLOCKS, 0, USER_BLOCKS)
+    repair_vmu_root(buf)
     fat = FAT_BLOCK * BLOCK_SIZE
     for i in range(TOTAL_BLOCKS): struct.pack_into("<H", buf, fat + i * 2, FAT_UNALLOC)
     for b in range(DIR_START, DIR_START - DIR_BLOCKS, -1):
@@ -47,6 +55,9 @@ class VmuCard:
         else:
             with open(path, "rb") as f:
                 self.data = bytearray(f.read())
+            if struct.unpack_from("<H", self.data, ROOT_BLOCK * BLOCK_SIZE + 0x50)[0] != USER_BLOCKS:
+                repair_vmu_root(self.data)
+                self.save_raw()
 
     def save_raw(self):
         tmp = self.path + ".tmp"
