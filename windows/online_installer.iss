@@ -173,7 +173,7 @@ begin
     if (not UseLocalEngine) or NeedVcRedist then begin
       DownloadPage.Clear;
       if not UseLocalEngine then
-        DownloadPage.Add('https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.6.1-beta/Ecco_the_Dolphin_Engine_Win64.zip', 'engine.zip', '');
+        DownloadPage.Add('https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.7-beta/Ecco_the_Dolphin_Engine_Win64.zip', 'engine.zip', '');
       if NeedVcRedist then
         DownloadPage.Add('https://aka.ms/vs/17/release/vc_redist.x64.exe', 'vc_redist.x64.exe', '');
       DownloadPage.Show;

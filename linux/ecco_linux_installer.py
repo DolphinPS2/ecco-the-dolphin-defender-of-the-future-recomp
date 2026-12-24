@@ -3,8 +3,8 @@ import os, sys, time, shutil, signal, subprocess, urllib.request, zipfile, tempf
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
-ENGINE_ZIP_URL = "https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.6.1-beta/Ecco_the_Dolphin_Engine_Linux64.zip"
-LAUNCHER_ZIP_URL = "https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.6.1-beta/Ecco_the_Dolphin_DC_PC_Launcher_Win_Linux.zip"
+ENGINE_ZIP_URL = "https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.7-beta/Ecco_the_Dolphin_Engine_Linux64.zip"
+LAUNCHER_ZIP_URL = "https://github.com/DolphinPS2/ecco-the-dolphin-defender-of-the-future-recomp/releases/download/v1.7-beta/Ecco_the_Dolphin_DC_PC_Launcher_Win_Linux.zip"
 
 class FancyEccoLinuxInstaller(tk.Tk):
     def __init__(self):
@@ -52,7 +52,7 @@ class FancyEccoLinuxInstaller(tk.Tk):
         style.configure("Ocean.Horizontal.TProgressbar", troughcolor="#d5e4f2", background="#0e76d9", thickness=18)
         left = tk.Frame(self, bg="#091e3a", width=215); left.pack(side="left", fill="y"); left.pack_propagate(False)
         tk.Label(left, text="SEGA DREAMCAST", fg="#5bb2ff", bg="#091e3a", font=("Sans", 10, "bold")).pack(pady=(16, 2))
-        tk.Label(left, text="NATIVE PC PORT • v1.6.1-beta", fg="#a9d4ff", bg="#091e3a", font=("Sans", 8, "bold")).pack(pady=(0, 10))
+        tk.Label(left, text="NATIVE PC PORT • v1.7-beta", fg="#a9d4ff", bg="#091e3a", font=("Sans", 8, "bold")).pack(pady=(0, 10))
         sp = os.path.join(self.assets_dir, "sonic.png")
         if os.path.exists(sp):
             self.imgs["sonic"] = tk.PhotoImage(file=sp); tk.Label(left, image=self.imgs["sonic"], bg="#091e3a", bd=0).pack(pady=6)
